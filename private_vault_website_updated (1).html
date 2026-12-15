@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Private Vault</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17243a;--muted:#718096;--blue:#2563eb;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.logo{width:42px;height:42px;border-radius:13px;background:var(--blue);color:white;display:grid;place-items:center;font-size:22px}.brand h1{font-size:21px;margin:0}.brand p{margin:0;color:var(--muted);font-size:13px}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px #18345b0a}
+.auth{max-width:420px;margin:7vh auto}.auth h2{margin-top:0}.muted{color:var(--muted)}input,button{font:inherit}input[type=password],input[type=text],input[type=url],input[type=file]{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;margin:7px 0 13px}
+button{border:0;border-radius:11px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#edf3ff;color:#1d4ed8}button.danger{background:#fff0f0;color:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:8px;margin:18px 0}.tab{background:#eaf0f9;color:#40516b}.tab.active{background:var(--blue);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}.item{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.preview{height:145px;background:#edf2f8;display:grid;place-items:center;overflow:hidden;color:#718096}.preview img,.preview video{width:100%;height:100%;object-fit:cover}.itembody{padding:12px}.itembody strong{display:block;overflow-wrap:anywhere}.itembody small{color:var(--muted)}.actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}.addrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}.notice{font-size:12px;color:var(--muted);margin-top:16px}.empty{padding:34px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:14px}
+@media(max-width:600px){.addrow{grid-template-columns:1fr}.wrap{padding:20px 13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand"><div class="logo">🔒</div><div><h1>Private Vault</h1><p>Your personal media and link organizer</p></div></header>
+
+  <section id="auth" class="panel auth">
+    <h2 id="authTitle">Login to your vault</h2>
+    <p id="authHelp" class="muted">Sign in with your username and password.</p>
+    <label for="username">Username</label><input id="username" type="text" autocomplete="username" placeholder="Enter username">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+    <label id="confirmLabel" class="hidden" for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" class="hidden" type="password" autocomplete="new-password" placeholder="Confirm password">
+    <label id="recoveryLabel" class="hidden" for="recoveryAnswer">Password recovery answer</label>
+    <input id="recoveryAnswer" class="hidden" type="text" placeholder="Create a recovery answer">
+    <label style="display:flex;align-items:center;gap:8px;margin:2px 0 14px"><input id="showPassword" type="checkbox" style="width:auto;margin:0"> Show password</label>
+    <button id="authSubmit">Login</button>
+    <p style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:0"><button id="switchAuth" class="secondary">Create account</button><button id="forgotPassword" class="secondary">Forgot password?</button></p>
+    <div id="resetPanel" class="hidden" style="margin-top:16px"><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Reset password</h3>
+      <label for="resetUsername">Username</label><input id="resetUsername" type="text" placeholder="Your username">
+      <label for="resetAnswer">Recovery answer</label><input id="resetAnswer" type="text" placeholder="Your recovery answer">
+      <label for="newPassword">New password</label><input id="newPassword" type="password" placeholder="Enter a new password">
+      <button id="resetSubmit">Update password</button></div>
+    <p id="authError" role="alert" class="muted"></p>
+  </section>
+
+  <main id="app" class="hidden">
+    <div class="top"><div><h2 style="margin:0">Your vault</h2><span class="muted">Saved on this device and browser</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" id="openChangePassword">Change password</button><button class="secondary" id="lock">Lock vault</button></div></div>
+    <section id="changePasswordPanel" class="panel hidden" style="margin:16px 0">
+      <h3 style="margin-top:0">Change password</h3>
+      <label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password">
+      <label for="updatedPassword">New password</label><input id="updatedPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+      <label for="confirmUpdatedPassword">Confirm new password</label><input id="confirmUpdatedPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password">
+      <label style="display:flex;align-items:center;gap:8px;margin:2px 0 14px"><input id="showChangedPasswords" type="checkbox" style="width:auto;margin:0"> Show passwords</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="saveChangedPassword">Update password</button><button id="cancelChangePassword" class="secondary">Cancel</button></div>
+      <p id="changePasswordMessage" class="muted" role="status"></p>
+    </section>
+    <nav class="tabs">
+      <button class="tab active" data-tab="all">All items</button><button class="tab" data-tab="images">Images</button><button class="tab" data-tab="videos">Videos</button><button class="tab" data-tab="links">Links</button>
+    </nav>
+    <section class="panel">
+      <h3 style="margin-top:0">Add to vault</h3>
+      <div class="addrow">
+        <div><label>Images or videos</label><input id="mediaFiles" type="file" accept="image/*,video/*" multiple><button id="addMedia">Save selected files</button></div>
+        <div><label>Website link</label><input id="linkTitle" type="text" placeholder="Link title"><input id="linkUrl" type="url" placeholder="https://example.com"><button id="addLink">Save link</button></div>
+      </div>
+      <p class="notice">Tip: choose files from your device. Large videos may use significant browser storage.</p>
+    </section>
+    <section id="items" class="grid" aria-live="polite"></section>
+    <p class="notice">Privacy note: this is a local browser organizer, not an encrypted cloud vault. Anyone with access to this browser profile or its developer tools may be able to access stored data. Clearing browser data can delete your saved items. Keep a separate backup of important files.</p>
+  </main>
+</div>
+<script>
+const DB_NAME='private-vault-db', STORE='items', ACCOUNT_KEY='private-vault-account';
+let db, currentTab='all', unlocked=false, authMode='login';
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function request(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function allItems(){return request(db.transaction(STORE,'readonly').objectStore(STORE).getAll());}
+async function saveItem(item){return request(db.transaction(STORE,'readwrite').objectStore(STORE).add(item));}
+async function removeItem(id){return request(db.transaction(STORE,'readwrite').objectStore(STORE).delete(id));}
+async function hashSecret(value){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('resetPanel').classList.add('hidden');const signup=mode==='signup';$('authTitle').textContent=signup?'Create your account':'Login to your vault';$('authHelp').textContent=signup?'Choose a username, password, and recovery answer.':'Sign in with your username and password.';$('confirmLabel').classList.toggle('hidden',!signup);$('confirmPassword').classList.toggle('hidden',!signup);$('recoveryLabel').classList.toggle('hidden',!signup);$('recoveryAnswer').classList.toggle('hidden',!signup);$('authSubmit').textContent=signup?'Sign up':'Login';$('switchAuth').textContent=signup?'Back to login':'Create account';$('forgotPassword').classList.toggle('hidden',signup);}
+async function setup(){db=await openDB();setAuthMode(localStorage.getItem(ACCOUNT_KEY)?'login':'signup');}
+$('switchAuth').onclick=()=>setAuthMode(authMode==='signup'?'login':'signup');
+$('showPassword').onchange=()=>{const type=$('showPassword').checked?'text':'password';$('password').type=type;$('confirmPassword').type=type;$('newPassword').type=type;};
+$('authSubmit').onclick=async()=>{const username=$('username').value.trim(),password=$('password').value;$('authError').textContent='';if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)){$('authError').textContent='Username must be 3–24 characters (letters, numbers, dot, dash or underscore).';return;}if(password.length<8){$('authError').textContent='Password must be at least 8 characters.';return;}const account=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'null');if(authMode==='signup'){if(account){$('authError').textContent='An account already exists in this browser. Please log in.';return;}if($('confirmPassword').value!==password){$('authError').textContent='Passwords do not match.';return;}const recovery=$('recoveryAnswer').value.trim();if(recovery.length<3){$('authError').textContent='Please set a recovery answer with at least 3 characters.';return;}localStorage.setItem(ACCOUNT_KEY,JSON.stringify({username,passwordHash:await hashSecret(password),recoveryHash:await hashSecret(recovery.toLowerCase())}));}else if(!account||account.username!==username||account.passwordHash!==await hashSecret(password)){$('authError').textContent='Incorrect username or password.';return;}unlocked=true;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('password').value='';$('confirmPassword').value='';$('recoveryAnswer').value='';render();};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('authSubmit').click();});
+$('forgotPassword').onclick=()=>{$('resetPanel').classList.toggle('hidden');$('authError').textContent='';};
+$('resetSubmit').onclick=async()=>{const account=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'null'),username=$('resetUsername').value.trim(),answer=$('resetAnswer').value.trim(),next=$('newPassword').value;if(!account||account.username!==username||account.recoveryHash!==await hashSecret(answer.toLowerCase())){$('authError').textContent='Username or recovery answer is incorrect.';return;}if(next.length<8){$('authError').textContent='New password must be at least 8 characters.';return;}account.passwordHash=await hashSecret(next);localStorage.setItem(ACCOUNT_KEY,JSON.stringify(account));$('resetPanel').classList.add('hidden');$('resetAnswer').value='';$('newPassword').value='';$('authError').textContent='Password updated. You can now log in.';};
+$('openChangePassword').onclick=()=>{$('changePasswordPanel').classList.toggle('hidden');$('changePasswordMessage').textContent='';};
+$('cancelChangePassword').onclick=()=>{$('changePasswordPanel').classList.add('hidden');$('currentPassword').value='';$('updatedPassword').value='';$('confirmUpdatedPassword').value='';$('changePasswordMessage').textContent='';};
+$('showChangedPasswords').onchange=()=>{const type=$('showChangedPasswords').checked?'text':'password';$('currentPassword').type=type;$('updatedPassword').type=type;$('confirmUpdatedPassword').type=type;};
+$('saveChangedPassword').onclick=async()=>{
+ const account=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'null');
+ const current=$('currentPassword').value,next=$('updatedPassword').value,confirmNext=$('confirmUpdatedPassword').value;
+ const message=$('changePasswordMessage');message.textContent='';
+ if(!account||account.passwordHash!==await hashSecret(current)){message.textContent='Current password is incorrect.';return;}
+ if(next.length<8){message.textContent='New password must be at least 8 characters.';return;}
+ if(next!==confirmNext){message.textContent='New passwords do not match.';return;}
+ if(next===current){message.textContent='Choose a password different from your current password.';return;}
+ account.passwordHash=await hashSecret(next);localStorage.setItem(ACCOUNT_KEY,JSON.stringify(account));
+ message.textContent='Password changed successfully.';
+ $('currentPassword').value='';$('updatedPassword').value='';$('confirmUpdatedPassword').value='';
+};
+$('lock').onclick=()=>{unlocked=false;$('app').classList.add('hidden');$('auth').classList.remove('hidden');setAuthMode('login');$('password').value='';$('username').value='';$('username').focus();};
+$('addMedia').onclick=async()=>{
+ if(!unlocked)return;const files=[...$('mediaFiles').files];if(!files.length){alert('Choose one or more image/video files first.');return;}
+ for(const file of files){if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))continue;await saveItem({kind:file.type.startsWith('image/')?'image':'video',title:file.name,blob:file,created:Date.now()});}
+ $('mediaFiles').value='';render();
+};
+$('addLink').onclick=async()=>{
+ if(!unlocked)return;let title=$('linkTitle').value.trim(),url=$('linkUrl').value.trim();
+ try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error();if(!title)title=parsed.hostname;await saveItem({kind:'link',title,url:parsed.href,created:Date.now()});$('linkTitle').value='';$('linkUrl').value='';render();}
+ catch{alert('Enter a valid http:// or https:// link.');}
+};
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentTab=btn.dataset.tab;render();});
+async function render(){
+ if(!unlocked)return;const items=(await allItems()).sort((a,b)=>b.created-a.created).filter(x=>currentTab==='all'||(currentTab==='images'&&x.kind==='image')||(currentTab==='videos'&&x.kind==='video')||(currentTab==='links'&&x.kind==='link'));
+ const root=$('items');root.innerHTML='';
+ if(!items.length){root.innerHTML='<div class="empty">Nothing saved here yet. Add an image, video, or link above.</div>';return;}
+ for(const item of items){
+  const card=document.createElement('article');card.className='item';
+  const preview=document.createElement('div');preview.className='preview';
+  if(item.kind==='image'||item.kind==='video'){const url=URL.createObjectURL(item.blob);const el=document.createElement(item.kind==='image'?'img':'video');el.src=url;if(item.kind==='video'){el.controls=true;el.preload='metadata';}else el.alt=item.title;preview.append(el);}
+  else{preview.textContent='🔗';preview.style.fontSize='42px';}
+  const body=document.createElement('div');body.className='itembody';const title=document.createElement('strong');title.textContent=item.title;const type=document.createElement('small');type.textContent=item.kind.toUpperCase();body.append(title,type);
+  const actions=document.createElement('div');actions.className='actions';
+  if(item.kind==='link'){const open=document.createElement('button');open.className='secondary';open.textContent='Open link';open.onclick=()=>window.open(item.url,'_blank','noopener,noreferrer');actions.append(open);}
+  else{const download=document.createElement('button');download.className='secondary';download.textContent='Download';download.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(item.blob);a.download=item.title;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};actions.append(download);}
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(confirm('Delete this saved item?')){await removeItem(item.id);render();}};actions.append(del);body.append(actions);card.append(preview,body);root.append(card);
+ }
+}
+setup().catch(()=>{$('authError').textContent='This browser could not open local storage. Try a current browser.';});
+</script>
+</body>
+</html>
